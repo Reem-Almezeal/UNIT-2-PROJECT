@@ -4,7 +4,7 @@ from django.http import HttpRequest,HttpResponse
 import json
 from django.conf import settings
 from django.http import JsonResponse
-import google.generativeai as genai
+from google import genai
 
 # Create your views here.
 
@@ -51,8 +51,9 @@ def ai_chat_api(request):
         if not user_message:
             return JsonResponse({"error": "No message provided"}, status=400)
 
-        genai.configure(api_key=settings.GEMINI_API_KEY)
-        model = genai.GenerativeModel("gemini-2.5-flash")
+        if not settings.GEMINI_API_KEY:
+            return JsonResponse({"error": "The AI assistant is not available right now."}, status=503)
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
         prompt = f"""
         You are KsaFuture AI Assistant.
@@ -94,7 +95,7 @@ def ai_chat_api(request):
         {user_message}
         """
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
         reply_text = response.text.strip() if response.text else "I can help with that. Please try asking in a clearer way."
 
         return JsonResponse({
@@ -103,6 +104,4 @@ def ai_chat_api(request):
 
     except Exception as e:
         print("AI ERROR:", str(e))
-        return JsonResponse({
-            "reply": f"AI ERROR: {str(e)}"
-        })
+        return JsonResponse({"error": "The AI assistant is not available right now."}, status=502)

@@ -220,6 +220,7 @@
                 </div>
 
                 <form class="chat-inputbar" id="chatForm">
+                    {% csrf_token %}
                     <input
                         type="text"
                         id="chatInput"
